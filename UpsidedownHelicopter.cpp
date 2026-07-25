@@ -1,16 +1,19 @@
+//use servo 3.0.6 for xiaos
+
 #include <ESP32Servo.h>
 #include <Bluepad32.h>
 
 // Motor pins
-const int LEFT_MOTOR_PIN = 25;
-const int RIGHT_MOTOR_PIN = 26;
-const int WEAPON_MOTOR_PIN = 14;
+const int LEFT_MOTOR_PIN = 8; //8
+const int RIGHT_MOTOR_PIN = 9; //9
+const int WEAPON_MOTOR_PIN = 44;
 
 // Speed settings
 const int pwmMin = 1000;
 const int pwmMax = 2000;
-const int scaleMin = -100;
+const int driveScaleMin = -100;
 const int scaleMax = 100;
+const int weaponScaleMin = 0;
 
 Servo leftMotor;
 Servo rightMotor;
@@ -22,15 +25,15 @@ ControllerPtr myControllers[BP32_MAX_GAMEPADS];
 
 // Controller input helpers
 int getDriveForward(ControllerPtr ctl) {
-  return map(-ctl->axisY(), -512, 512, scaleMin, scaleMax);  // Left stick Y
+  return map(-ctl->axisY(), -512, 512, driveScaleMin, scaleMax);  // Left stick Y
 }
 
 int getTurnAmount(ControllerPtr ctl) {
-  return map(ctl->axisRX(), -512, 512, scaleMin, scaleMax);  // Right stick X
+  return map(ctl->axisRX(), -512, 512, driveScaleMin, scaleMax);  // Right stick X
 }
 
 // int getWeaponPower(ControllerPtr ctl) {
-//   return (map(-ctl->axisRY(), -512, 512, scaleMin, scaleMax) + 100) / 2;  // Right stick Y
+//   return (map(-ctl->axisRY(), -512, 512, driveScaleMin, scaleMax) + 100) / 2;  // Right stick Y
 // }
 
 int getWeaponPower(ControllerPtr ctl) {
@@ -39,11 +42,11 @@ int getWeaponPower(ControllerPtr ctl) {
   }
 
   else if(ctl->b()) {
-    weaponMotorSpeed = 10;
+    weaponMotorSpeed = 80;
   }
 
   else if(ctl->y()) {
-    weaponMotorSpeed = 40;
+    weaponMotorSpeed = 90;
   }
 
   else if(ctl->x()) {
@@ -54,12 +57,12 @@ int getWeaponPower(ControllerPtr ctl) {
 }
 
 void setMotorSpeeds(int forward, int turn, int weapon) {
-  int leftSpeed = constrain(forward + turn, scaleMin, scaleMax);
-  int rightSpeed = constrain(forward - turn, scaleMin, scaleMax);
+  int leftSpeed = constrain(forward + turn, driveScaleMin, scaleMax);
+  int rightSpeed = constrain(forward - turn, driveScaleMin, scaleMax);
 
-  leftMotor.writeMicroseconds(map(leftSpeed, scaleMin, scaleMax, pwmMin, pwmMax));
-  rightMotor.writeMicroseconds(map(rightSpeed, scaleMin, scaleMax, pwmMin, pwmMax));
-  weaponMotor.writeMicroseconds(map(weapon, scaleMin, scaleMax, pwmMin, pwmMax));
+  leftMotor.writeMicroseconds(map(leftSpeed, driveScaleMin, scaleMax, pwmMin, pwmMax));
+  rightMotor.writeMicroseconds(map(rightSpeed, driveScaleMin, scaleMax, pwmMin, pwmMax));
+  weaponMotor.writeMicroseconds(map(weapon, weaponScaleMin, scaleMax, pwmMin, pwmMax));
 }
 
 void onConnectedController(ControllerPtr ctl) {
@@ -91,7 +94,7 @@ void startMotors() {
   leftMotor.writeMicroseconds(1500);
   rightMotor.writeMicroseconds(1500);
   weaponMotor.writeMicroseconds(1000);
-  delay(5000); // Wait for ESCs to initialize
+  delay(2000); // Wait for ESCs to initialize
   Serial.println("Motors ready");
 }
 
@@ -123,5 +126,8 @@ void loop() {
     }
   }
 
+  // leftMotor.writeMicroseconds(1750);
+  // rightMotor.writeMicroseconds(1750);
+  // weaponMotor.writeMicroseconds(1250);
   delay(10);  // Give CPU a breather
 }
