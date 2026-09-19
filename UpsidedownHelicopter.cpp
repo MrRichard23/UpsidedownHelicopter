@@ -1,9 +1,17 @@
+//this is right
 //use servo 3.0.6 for xiaos
 
 #include <ESP32Servo.h>
 #include <Bluepad32.h>
 
 // Motor pins
+
+// ///xiao
+// const int LEFT_MOTOR_PIN = 8; //8
+// const int RIGHT_MOTOR_PIN = 9; //9
+// const int WEAPON_MOTOR_PIN = 44;
+
+//nodeMCU
 const int LEFT_MOTOR_PIN = 8; //8
 const int RIGHT_MOTOR_PIN = 9; //9
 const int WEAPON_MOTOR_PIN = 44;
